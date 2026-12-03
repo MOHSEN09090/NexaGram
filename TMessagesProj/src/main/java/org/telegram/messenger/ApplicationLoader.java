@@ -296,7 +296,23 @@ public class ApplicationLoader extends Application {
         }
 
         super.onCreate();
+Thread.setDefaultUncaughtExceptionHandler((thread, throwable) -> {
+    try {
+        java.io.File dir = getExternalFilesDir(null);
+        if (dir != null) {
+            java.io.File file = new java.io.File(dir, "nexagram-crash.txt");
+            java.io.PrintWriter writer = new java.io.PrintWriter(
+                new java.io.FileWriter(file, true)
+            );
+            throwable.printStackTrace(writer);
+            writer.close();
+        }
+    } catch (Exception ignored) {
+    }
 
+    android.os.Process.killProcess(android.os.Process.myPid());
+    System.exit(10);
+});
         // The widget engine's isolated process has no files, network or accounts: none of the client starts there.
         if (org.telegram.utils.twidget.WidgetEngineService.isEngineProcess()) {
             return;
